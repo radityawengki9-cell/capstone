@@ -4,29 +4,50 @@ function Navbar() {
   return (
     <nav className="bg-white shadow-md">
       <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-        <h1 className="text-2xl font-bold text-blue-600">
-          Ponexa
-        </h1>
+        <Link to="/" className="text-3xl font-bold text-blue-600">PONEXA</Link>
 
-        <div className="flex gap-6 font-medium">
-            <Link to="/">Home</Link>
-
-            <Link to="/catalog">
-                Catalog
+       <div className="flex gap-6 font-medium">
+            <Link
+              to="/"
+              className="hover:text-blue-600 transition"
+            >
+              Landing
             </Link>
 
-            <Link to="/compare">
-                Compare
+            <Link
+              to="/home"
+              className="hover:text-blue-600 transition"  >
+              Home
             </Link>
 
-            <Link to="/cart">
-                Cart
+            <Link
+              to="/catalog"
+              className="hover:text-blue-600 transition"
+            >
+              Catalog
             </Link>
 
-                <Link to="/login">
-                    Login
+            <Link
+              to="/compare"
+              className="hover:text-blue-600 transition"
+            >
+              Compare
             </Link>
-            </div>
+
+            <Link
+              to="/cart"
+              className="hover:text-blue-600 transition"
+            >
+              Cart
+            </Link>
+
+            <Link
+              to="/profile"
+              className="hover:text-blue-600 transition"
+            >
+              Profile
+            </Link>
+          </div>
       </div>
     </nav>
   );

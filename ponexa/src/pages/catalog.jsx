@@ -1,5 +1,74 @@
-function catalog() {
-  return <h1>catalog</h1>;
+import ProductCard from "../components/productcart";
+import products from "../Data/product";
+import { useState } from "react";
+
+
+
+function Catalog() {
+    const [search,setSearch]=useState("");
+    const [category, setCategory] = useState("All");
+
+      const filteredProducts = products.filter((product) => {
+        const matchesSearch = product.name
+        .toLowerCase()
+        .includes(search.toLowerCase());
+
+       const matchesCategory =
+         category === "All" ||
+         product.category === category;
+
+       return matchesSearch && matchesCategory;
+});
+      
+
+  return (
+    <div className="px-10 py-10">
+      <h1 className="text-4xl font-bold text-blue-600 mb-6">
+        Product Catalog
+      </h1>
+
+      <input
+        type="text"
+        placeholder="Cari produk..."
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        className="border p-3 rounded-lg w-full mb-6"
+      />
+      <p className="mb-4 text-gray-600">
+        Ditemukan {filteredProducts.length} produk
+      </p>
+
+      {filteredProducts.length === 0 && (
+     <p className="text-red-500 mb-4">
+      Produk tidak ditemukan
+    </p>
+    )}
+
+
+    <select
+      value={category}
+      onChange={(e) => setCategory(e.target.value)}
+      className="border p-3 rounded-lg mb-6 ml-2">
+
+      <option value="All">All</option>
+      <option value="Android">Android</option>
+      <option value="iOS">iOS</option>
+    </select>
+
+     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+      {filteredProducts.map((product) => (
+     <ProductCard
+      key={product.id}
+      id={product.id}
+      name={product.name}
+      price={product.price}
+      image={product.image} 
+      rating={product.rating}
+      />
+   ))}
+      </div>
+    </div>
+  );
 }
 
-export default catalog;
+export default Catalog;

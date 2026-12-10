@@ -1,5 +1,56 @@
-function producdetail() {
-  return <h1>producdetail</h1>;
+import { Link } from "react-router-dom";
+import { useParams } from "react-router-dom";
+import products from "../Data/product";
+
+function ProductDetail() {
+  const { id } = useParams();
+
+  const product = products.find(
+    (item) => item.id === Number(id)
+  );
+
+  return (
+  <div className="px-10 py-10">
+    <img
+      src={product.image}
+      alt={product.name}
+      className="w-64 rounded-lg mb-6"
+    />
+
+    <h1 className="text-4xl font-bold text-blue-600">
+      {product.name}
+    </h1>
+
+    <p className="mt-4 text-yellow-500">
+      ⭐ {product.rating}
+    </p>
+
+    <h2 className="mt-6 text-2xl font-semibold">
+      {product.price}
+    </h2>
+
+    <p className="mt-4">
+      Kategori: {product.category}
+    </p>
+
+    <p>
+      RAM: {product.ram}
+    </p>
+
+    <p>
+      Storage: {product.storage}
+    </p>
+
+    <Link to="/cart">
+      <button className="mt-6 bg-blue-600 text-white px-6 py-3 rounded-lg">
+        Tambah ke Keranjang
+      </button>
+    </Link>
+  </div>
+);
 }
 
-export default producdetail;
+export default ProductDetail;
+
+      
+

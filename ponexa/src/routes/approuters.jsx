@@ -1,12 +1,14 @@
 import { Routes, Route } from "react-router-dom";
 
-import Landing from "../pages/Landing";
-
-import Login from "../pages/Login";
-import Register from "../pages/Register";
+import Landing from "../pages/landing";
+import Home from "../pages/home";
+import Login from "../pages/login";
+import Register from "../pages/register";
 import Catalog from "../pages/Catalog";
 import Compare from "../pages/Compare";
 import Cart from "../pages/Cart";
+import ProductDetail from "../pages/prodeucdetail";
+import Profile from "../pages/profile";
 
 function AppRoutes() {
   return (
@@ -17,6 +19,9 @@ function AppRoutes() {
       <Route path="/catalog" element={<Catalog />} />
       <Route path="/compare" element={<Compare />} />
       <Route path="/cart" element={<Cart />} />
+      <Route path="/home" element={<Home />}/>
+      <Route path="/product-detail/:id" element={<ProductDetail/>}/>
+      <Route path="/profile" element={<Profile/>}/>
 
     </Routes>
   );
