@@ -1,13 +1,20 @@
 import { Link } from "react-router-dom";
 import { useParams } from "react-router-dom";
+import { useContext } from "react";
+import { CartContext } from "../context/cartcontext";
 import products from "../Data/product";
 
 function ProductDetail() {
   const { id } = useParams();
+  const { cart, setCart } = useContext(CartContext);
 
   const product = products.find(
     (item) => item.id === Number(id)
   );
+
+  const addToCart = () => {
+  setCart([...cart, product]);
+  };
 
   return (
   <div className="px-10 py-10">
@@ -29,6 +36,10 @@ function ProductDetail() {
       {product.price}
     </h2>
 
+    <p className="mt-4 text-gray-600">
+      {product.description}
+    </p>
+
     <p className="mt-4">
       Kategori: {product.category}
     </p>
@@ -41,11 +52,10 @@ function ProductDetail() {
       Storage: {product.storage}
     </p>
 
-    <Link to="/cart">
-      <button className="mt-6 bg-blue-600 text-white px-6 py-3 rounded-lg">
+      <button onClick={addToCart} className="mt-6 bg-blue-600 text-white px-6 py-3 rounded-lg">
         Tambah ke Keranjang
       </button>
-    </Link>
+    
   </div>
 );
 }

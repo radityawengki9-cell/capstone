@@ -1,3 +1,5 @@
+import { Link } from "react-router-dom";
+
 function Login() {
   return (
     <div className="flex justify-center items-center min-h-screen">
@@ -7,6 +9,10 @@ function Login() {
         </h1>
 
         <form className="flex flex-col gap-4">
+          <p className="text-center text-gray-600 mb-4">
+            Login to your Ponexa account
+          </p>
+
           <input
             type="email"
             placeholder="Email"
@@ -25,6 +31,16 @@ function Login() {
           >
             Login
           </button>
+
+          <p className="text-center mt-4">
+            Don't have an account? {" "}
+            <Link
+              to="/register"
+              className="text-blue-600 font-semibold hover:underline"
+            >
+              Register
+            </Link>
+          </p>
         </form>
       </div>
     </div>

@@ -9,11 +9,13 @@ import Compare from "../pages/Compare";
 import Cart from "../pages/Cart";
 import ProductDetail from "../pages/prodeucdetail";
 import Profile from "../pages/profile";
+import Opening from "../pages/opening";
 
 function AppRoutes() {
   return (
     <Routes>
-      <Route path="/" element={<Landing />} />
+      <Route path="/" element={<Opening />} />
+      <Route path="/landing" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/catalog" element={<Catalog />} />

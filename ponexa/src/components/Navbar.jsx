@@ -1,8 +1,13 @@
 import { Link } from "react-router-dom";
+import { useContext } from "react";
+import { CartContext } from "../context/cartcontext";
 
 function Navbar() {
+  const { cart } = useContext(CartContext);
+
+
   return (
-    <nav className="bg-white shadow-md">
+    <nav className="bg-white shadow-md sticky top-0 z-50">
       <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
         <Link to="/" className="text-3xl font-bold text-blue-600">PONEXA</Link>
 
@@ -38,7 +43,14 @@ function Navbar() {
               to="/cart"
               className="hover:text-blue-600 transition"
             >
-              Cart
+              Cart ({cart.length})
+            </Link>
+
+            <Link
+              to="/login"
+              className="hover:text-blue-600 transition"
+            >
+              Login
             </Link>
 
             <Link

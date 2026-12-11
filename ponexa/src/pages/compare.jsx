@@ -8,10 +8,10 @@ function Compare() {
       </h1>
 
       <div className="grid grid-cols-2 gap-6">
-        {products.slice(0, 3).map((product) => (
+        {products.slice(0, 6).map((product) => (
           <div
             key={product.id}
-            className="border p-4 rounded-lg"
+            className="border p-4 rounded-lg shadow hover:shadow-xl transition duration-300"
           >
             <img
               src={product.image}

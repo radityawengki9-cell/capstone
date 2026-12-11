@@ -20,6 +20,10 @@ function Profile() {
           cs@gmail.com
         </p>
 
+        <p className="mt-2">
+          Joined: December 2026
+        </p>
+
         <p className="mt-4">
           Role: Customer
         </p>
