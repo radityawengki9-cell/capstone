@@ -18,11 +18,16 @@ function ProductDetail() {
 
   return (
   <div className="px-10 py-10">
+    <div className="grid md:grid-cols-2 gap-10 items-center">
+    <div>
     <img
       src={product.image}
       alt={product.name}
       className="w-64 rounded-lg mb-6"
     />
+    </div>
+
+    <div>
 
     <h1 className="text-4xl font-bold text-blue-600">
       {product.name}
@@ -55,7 +60,9 @@ function ProductDetail() {
       <button onClick={addToCart} className="mt-6 bg-blue-600 text-white px-6 py-3 rounded-lg">
         Tambah ke Keranjang
       </button>
-    
+
+      </div>
+    </div>
   </div>
 );
 }
