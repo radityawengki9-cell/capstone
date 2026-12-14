@@ -138,6 +138,58 @@ function Home() {
           </div>
         </div>
 
+     <div className="mt-16">
+              <p className="text-gray-500 mb-6">
+                Merek smartphone terpercaya
+              </p>
+
+              <div className="flex justify-between items-center flex-wrap gap-6">
+
+                <Link
+                  to="/catalog"
+                  className="text-2xl font-semibold text-gray-500 hover:text-purple-600 transition"
+                >
+                  Apple
+                </Link>
+
+                <Link
+                  to="/catalog"
+                  className="text-2xl font-semibold text-gray-500 hover:text-purple-600 transition"
+                >
+                  Samsung
+                </Link>
+
+                <Link
+                  to="/catalog"
+                  className="text-2xl font-semibold text-gray-500 hover:text-purple-600 transition"
+                >
+                  Xiaomi
+                </Link>
+
+                <Link
+                  to="/catalog"
+                  className="text-2xl font-semibold text-gray-500 hover:text-purple-600 transition"
+                >
+                  Oppo
+                </Link>
+
+                <Link
+                  to="/catalog"
+                  className="text-2xl font-semibold text-gray-500 hover:text-purple-600 transition"
+                >
+                  Vivo
+                </Link>
+
+              </div>
+            </div>
+       
+
+    
+
+          
+
+        
+
     </div>
   );
 }

@@ -1,68 +1,81 @@
 import { Link } from "react-router-dom";
 import { useContext } from "react";
 import { CartContext } from "../context/cartcontext";
+import { useLocation } from "react-router-dom";
+import { ThemeContext } from "../context/ThemeContext";
+
 
 function Navbar() {
+
+  const { darkMode, setDarkMode } = useContext(ThemeContext);
   const { cart } = useContext(CartContext);
 
+  const location = useLocation();
 
-  return (
-    <nav className="bg-white shadow-md sticky top-0 z-50">
-      <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-        <Link to="/" className="text-3xl font-bold text-blue-600">PONEXA</Link>
+    if (
+    location.pathname === "/" ||
+    location.pathname === "/landing" ||
+    location.pathname === "/login" ||
+    location.pathname === "/register"
+    ) {
+      return null;
+    }
+    
+    return (
+      <nav className={`px-8 py-4 shadow-sm ${darkMode ? "bg-gray-900 text-white" : "bg-white text-black"}`}>
+        <div className="flex items-center justify-between">
 
-       <div className="flex gap-6 font-medium">
-            <Link
-              to="/"
-              className="hover:text-blue-600 transition"
-            >
-              Landing
-            </Link>
-
-            <Link
-              to="/home"
-              className="hover:text-blue-600 transition"  >
+          {/* Logo */}
+          <h1 className="text-2xl font-bold text-purple-600">
+            Ponexa
+          </h1>
+          
+          {/* Menu */}
+          <div className="hidden md:flex gap-8 font-medium">
+            <Link to="/home" className={`hover:text-purple-600 ${darkMode ? "text-white" : "text-black"}`}>
               Home
             </Link>
 
-            <Link
-              to="/catalog"
-              className="hover:text-blue-600 transition"
-            >
+            <Link to="/catalog" className={`hover:text-purple-600 ${darkMode ? "text-white" : "text-black"}`}>
               Catalog
             </Link>
 
-            <Link
-              to="/compare"
-              className="hover:text-blue-600 transition"
-            >
-              Compare
-            </Link>
+            
+          </div>
+
+          {/* Search + Menu */}
+          <div className="flex items-center gap-4">
+
+            
 
             <Link
               to="/cart"
-              className="hover:text-blue-600 transition"
+              className="hover:text-purple-600"
             >
               Cart ({cart.length})
             </Link>
 
             <Link
-              to="/login"
-              className="hover:text-blue-600 transition"
-            >
-              Login
-            </Link>
-
-            <Link
               to="/profile"
-              className="hover:text-blue-600 transition"
+              className="hover:text-purple-600"
             >
               Profile
             </Link>
+
+            <button
+            onClick={() => setDarkMode(!darkMode)}
+            className="border px-3 py-2 rounded-lg"
+          >
+            {darkMode ? "☀️" : "🌙"}
+          </button>
+
           </div>
-      </div>
-    </nav>
-  );
+
+        </div>
+      </nav>
+    );
+
+  
 }
 
 export default Navbar;

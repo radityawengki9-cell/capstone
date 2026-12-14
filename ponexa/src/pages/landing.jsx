@@ -23,7 +23,7 @@ function Landing() {
         untuk menemani setiap sisi duniamu.
       </p>
 
-      <Link to="/catalog">
+      <Link to="/login">
         <button className="mt-8 bg-black text-white px-6 py-3 rounded-lg">
           Jelajahi Ponexa →
         </button>

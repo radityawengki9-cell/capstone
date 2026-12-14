@@ -13,25 +13,25 @@ function Catalog() {
         .toLowerCase()
         .includes(search.toLowerCase());
 
-       const matchesCategory =
-         category === "All" ||
-         product.category === category;
+      const matchesBrand =
+        category === "All" ||
+        product.brand === category;
 
-       return matchesSearch && matchesCategory;
+      return matchesSearch && matchesBrand;
 });
       
 
   return (
     <div className="px-10 py-10">
-      <h1 className="text-4xl font-bold mb-3">
-        Catalog Smartphone
+      <h1 className="text-5xl font-bold mb-3">
+        Temukan Smartphone Pilihanmu
       </h1>
 
-      <p className="text-gray-600 mb-6">
-        Temukan smartphone terbaik sesuai kebutuhanmu.
+      <p className="text-gray-600 mb-8">
+        Bandingkan, cari, dan pilih smartphone terbaik sesuai kebutuhanmu.
       </p>
 
-      <div className="flex gap-4 mb-6">
+      <div className="bg-white shadow rounded-xl p-4 mb-8 flex gap-4">
         <input
           type="text"
           placeholder="Cari produk..."
@@ -46,8 +46,12 @@ function Catalog() {
           className="border p-3 rounded-lg"
         >
           <option value="All">All</option>
-          <option value="Android">Android</option>
-          <option value="iOS">iOS</option>
+          <option value="Apple">Apple</option>
+          <option value="Samsung">Samsung</option>
+          <option value="Xiaomi">Xiaomi</option>
+          <option value="OPPO">Oppo</option>
+          <option value="Vivo">Vivo</option>
+          <option value="Google">Google</option>
         </select>
       </div>
 

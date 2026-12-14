@@ -1,7 +1,25 @@
 import { Link } from "react-router-dom";
+import { useState } from "react";
+import { useNavigate } from "react-router-dom";
 
 function Login() {
-  return (
+  const navigate = useNavigate();
+
+  const [email, setEmail] = useState("");
+  const [error, setError] = useState("");
+
+  const handleRegister = (e) => {
+    e.preventDefault();
+
+    if (!email.includes("@gmail.com")) {
+      setError("masukkan alamat emali yg benar");
+      return;
+    }
+
+    setError("");
+    navigate("/login");
+  };
+    return (
     <div className="grid md:grid-cols-2 min-h-screen">
       
       {/* Kiri */}
@@ -42,7 +60,7 @@ function Login() {
             Buat Akun Baru 
           </h1>
 
-          <form className="flex flex-col gap-4">
+          <form onSubmit={handleRegister} className="flex flex-col gap-4">
             
             <input
               type="text"
@@ -53,8 +71,11 @@ function Login() {
             <input
               type="email"
               placeholder="Email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
               className="border p-3 rounded-lg"
             />
+            
 
             <input
               type="password"
@@ -68,6 +89,12 @@ function Login() {
             >
               Register
             </button>
+            
+            {error && (
+              <p className="text-red-500 text-sm">
+                {error}
+              </p>
+            )}
 
             <p className="text-center mt-4">
               Sudah punya akun?{" "}

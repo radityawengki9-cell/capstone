@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 
 function ProductCard({ id,name, price,image,rating }) {
   return (
-    <div className="border rounded-xl p-4 shadow hover:shadow-xl transition duration-300 bg-white">
+    <div className="border rounded-xl p-4 shadow hover:shadow-2xl hover:-translate-y-1 transition duration-300 bg-white">
       <img src={image} alt={name} className="h-40 w-full object-cover rounded-lg mb-4" />
 
       <h2 className="text-xl font-semibold">
