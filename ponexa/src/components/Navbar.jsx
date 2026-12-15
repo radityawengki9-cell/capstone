@@ -1,10 +1,45 @@
-import { Link } from "react-router-dom";
+import { Link, useLocation } from "react-router-dom";
 import { useContext } from "react";
 import { CartContext } from "../context/cartcontext";
-import { useLocation, useNavigate } from "react-router-dom";
-import { sudahLogin, keluar } from "../utils/auth";
 import { ThemeContext } from "../context/ThemeContext";
 
+// Ikon garis sederhana, warnanya mengikuti warna teks (mendukung mode gelap)
+const IKON = {
+  keranjang: (
+    <>
+      <circle cx="9" cy="21" r="1" />
+      <circle cx="20" cy="21" r="1" />
+      <path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6" />
+    </>
+  ),
+  hati: (
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+  ),
+  pengguna: (
+    <>
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </>
+  ),
+};
+
+function Ikon({ nama }) {
+  return (
+    <svg
+      width="22"
+      height="22"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
+    >
+      {IKON[nama]}
+    </svg>
+  );
+}
 
 function Navbar() {
 
@@ -12,12 +47,6 @@ function Navbar() {
   const { cart } = useContext(CartContext);
 
   const location = useLocation();
-  const navigate = useNavigate();
-
-  const handleLogout = async () => {
-    await keluar();
-    navigate("/login");
-  };
 
     if (
     location.pathname === "/" ||
@@ -27,7 +56,14 @@ function Navbar() {
     ) {
       return null;
     }
-    
+
+    // Tautan berbentuk ikon di sisi kanan Navbar
+    const menuIkon = [
+      { ke: "/cart", label: "Keranjang", ikon: "keranjang", jumlah: cart.length },
+      { ke: "/favorit", label: "Favorit", ikon: "hati" },
+      { ke: "/profile", label: "Profil", ikon: "pengguna" },
+    ];
+
     return (
       <nav className={`px-8 py-4 shadow-sm ${darkMode ? "bg-gray-900 text-white" : "bg-white text-black"}`}>
         <div className="flex items-center justify-between">
@@ -46,50 +82,43 @@ function Navbar() {
             <Link to="/catalog" className={`hover:text-purple-600 ${darkMode ? "text-white" : "text-black"}`}>
               Catalog
             </Link>
-
-           
-
-            
           </div>
 
-          {/* Search + Menu */}
-          <div className="flex items-center gap-4">
+          {/* Ikon Keranjang, Favorit, Profil + Mode gelap */}
+          <div className="flex items-center gap-2">
 
-            
+            {menuIkon.map((item) => (
+              <Link
+                key={item.ke}
+                to={item.ke}
+                title={item.label}
+                aria-label={item.label}
+                className={`relative rounded-lg p-2 transition hover:text-purple-600 ${
+                  darkMode ? "hover:bg-gray-800" : "hover:bg-purple-50"
+                } ${location.pathname === item.ke ? "text-purple-600" : ""}`}
+              >
+                <Ikon nama={item.ikon} />
 
-            <Link
-              to="/cart"
-              className="hover:text-purple-600"
-            >
-              Cart ({cart.length})
-            </Link>
-            <Link to="/favorit" className={`hover:text-purple-600 ${darkMode ? "text-white" : "text-black"}`}>
-              Favorit
-            </Link>
-
-            <Link
-              to="/profile"
-              className="hover:text-purple-600"
-            >
-              Profile
-            </Link>
-
-          
+                {item.jumlah > 0 && (
+                  <span className="absolute -top-0.5 -right-0.5 flex h-5 min-w-5 items-center justify-center rounded-full bg-purple-600 px-1 text-[10px] font-bold text-white">
+                    {item.jumlah}
+                  </span>
+                )}
+              </Link>
+            ))}
 
             <button
-            onClick={() => setDarkMode(!darkMode)}
-            className="border px-3 py-2 rounded-lg"
-          >
-            {darkMode ? "☀️" : "🌙"}
-          </button>
+              onClick={() => setDarkMode(!darkMode)}
+              className="ml-2 border px-3 py-2 rounded-lg"
+            >
+              {darkMode ? "☀️" : "🌙"}
+            </button>
 
           </div>
 
         </div>
       </nav>
     );
-
-  
 }
 
 export default Navbar;

@@ -12,6 +12,7 @@ import Profile from "../pages/profile";
 import Opening from "../pages/opening";
 import Favorit from "../pages/favorit";
 import Admin from "../pages/admin";
+import AdminStok from "../pages/adminstok";
 import ProtectedRoute from "../components/ProtectedRoute";
 
 function AppRoutes() {
@@ -33,6 +34,7 @@ function AppRoutes() {
         <Route path="/cart" element={<Cart />} />
         <Route path="/profile" element={<Profile />} />
         <Route path="/admin" element={<Admin />} />
+        <Route path="/admin/stok" element={<AdminStok />} />
       </Route>
     </Routes>
   );

@@ -1,445 +1,600 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { Link, useNavigate } from "react-router-dom";
 import api from "../api/api";
+import { keluar } from "../utils/auth";
+import { useAdmin } from "../utils/useAdmin";
 import { formatRupiah } from "../utils/produk";
+import {
+  BATAS_STOK_MENIPIS,
+  buatPesananContoh,
+  daftarStokMenipis,
+  deretHarian,
+  formatPersen,
+  formatTanggalPendek,
+  hitungPeriode,
+  hitungSumbuY,
+  infoStatus,
+  labelPeriode,
+  normalisasiPesanan,
+  persenPerubahan,
+  produkTerlaris,
+  ringkasan,
+  saring,
+  totalStok,
+} from "../utils/dataadmin";
 
-const FORM_KOSONG = {
-  name: "",
-  slug: "",
-  description: "",
-  base_price: "",
-  brand_id: "",
-  warranty_info: "Garansi resmi",
-  is_featured: false,
-  ram_gb: "",
-  chipset: "",
-  battery_mah: "",
-  main_camera: "",
-  screen_size: "",
-  color_name: "",
-  storage_gb: "",
-  image_url: "",
+/* ---------------- Komponen kecil ---------------- */
+
+const IKON = {
+  kalender: (
+    <>
+      <rect x="3" y="4" width="18" height="18" rx="2" />
+      <path d="M16 2v4M8 2v4M3 10h18" />
+    </>
+  ),
+  unduh: (
+    <>
+      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+      <path d="M7 10l5 5 5-5M12 15V3" />
+    </>
+  ),
+  pengguna: (
+    <>
+      <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+      <circle cx="12" cy="7" r="4" />
+    </>
+  ),
+  dompet: (
+    <>
+      <rect x="1" y="4" width="22" height="16" rx="2" />
+      <path d="M1 10h22" />
+    </>
+  ),
+  tas: (
+    <>
+      <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z" />
+      <path d="M3 6h18M16 10a4 4 0 0 1-8 0" />
+    </>
+  ),
+  ponsel: (
+    <>
+      <rect x="5" y="2" width="14" height="20" rx="2" />
+      <path d="M12 18h.01" />
+    </>
+  ),
+  peringatan: (
+    <>
+      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
+      <path d="M12 9v4M12 17h.01" />
+    </>
+  ),
+  hati: (
+    <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+  ),
+  kotak: (
+    <>
+      <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z" />
+      <path d="M3.27 6.96L12 12.01l8.73-5.05M12 22.08V12" />
+    </>
+  ),
 };
 
-function buatSlug(teks) {
-  return teks
-    .toLowerCase()
-    .trim()
-    .replace(/[^a-z0-9]+/g, "-")
-    .replace(/^-+|-+$/g, "");
-}
-
-function angkaAtauNull(nilai) {
-  return nilai === "" || nilai === null ? null : Number(nilai);
-}
-
-// Mengubah data produk dari back-end menjadi isi formulir
-function dariProdukKeForm(produk) {
-  const varian = produk.variants?.[0] || {};
-  const spek = produk.specs || {};
-  return {
-    name: produk.name ?? "",
-    slug: produk.slug ?? "",
-    description: produk.description ?? "",
-    base_price: produk.base_price ?? "",
-    brand_id: produk.brand_id ?? "",
-    warranty_info: produk.warranty_info ?? "",
-    is_featured: Boolean(produk.is_featured),
-    ram_gb: spek.ram_gb ?? "",
-    chipset: spek.chipset ?? "",
-    battery_mah: spek.battery_mah ?? "",
-    main_camera: spek.main_camera ?? "",
-    screen_size: spek.screen_size ?? "",
-    color_name: varian.color_name ?? "",
-    storage_gb: varian.storage_gb ?? "",
-    image_url: varian.image_url ?? "",
-  };
-}
-
-// Mengubah isi formulir menjadi body yang dikirim ke back-end
-function dariFormKeBody(form) {
-  const harga = Number(form.base_price);
-  return {
-    name: form.name,
-    slug: form.slug || buatSlug(form.name),
-    description: form.description,
-    base_price: harga,
-    brand_id: Number(form.brand_id),
-    warranty_info: form.warranty_info,
-    is_featured: form.is_featured,
-    specs: {
-      ram_gb: angkaAtauNull(form.ram_gb),
-      chipset: form.chipset,
-      battery_mah: angkaAtauNull(form.battery_mah),
-      main_camera: form.main_camera,
-      screen_size: form.screen_size,
-    },
-    variants: [
-      {
-        color_name: form.color_name,
-        storage_gb: angkaAtauNull(form.storage_gb),
-        price: harga,
-        image_url: form.image_url,
-      },
-    ],
-  };
-}
-
-function pesanGalat(kesalahan, aksi) {
-  const status = kesalahan.response?.status;
-  if (status === 404 || status === 405) {
-    return `Endpoint untuk ${aksi} belum tersedia di back-end (status ${status}). Minta tim back-end menambahkannya.`;
-  }
-  if (status === 401 || status === 403) {
-    return "Akses ditolak. Pastikan kamu login sebagai admin.";
-  }
-  return kesalahan.response?.data?.message || `Gagal ${aksi}.`;
-}
-
-function Notif({ notif }) {
-  if (!notif) return null;
+function Ikon({ nama, ukuran = 16 }) {
   return (
-    <p
-      className={
-        "mb-4 rounded-lg px-4 py-3 text-sm " +
-        (notif.jenis === "sukses"
-          ? "bg-green-50 text-green-700"
-          : "bg-red-50 text-red-600")
-      }
+    <svg
+      width={ukuran}
+      height={ukuran}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="2"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden="true"
     >
-      {notif.teks}
+      {IKON[nama]}
+    </svg>
+  );
+}
+
+function Kartu({ children, className = "" }) {
+  return (
+    <div className={`border border-slate-200 rounded-xl bg-white p-5 ${className}`}>
+      {children}
+    </div>
+  );
+}
+
+function Perubahan({ nilai, gelap = false }) {
+  if (nilai === null) {
+    return (
+      <p className={`mt-1 text-xs ${gelap ? "text-purple-200" : "text-slate-400"}`}>
+        Belum ada pembanding
+      </p>
+    );
+  }
+  const naik = nilai >= 0;
+  const warna = gelap
+    ? naik ? "text-green-300" : "text-red-300"
+    : naik ? "text-green-600" : "text-red-500";
+
+  return (
+    <p className={`mt-1 text-xs ${warna}`}>
+      {naik ? "↗" : "↘"} {formatPersen(nilai)}{" "}
+      <span className={gelap ? "text-purple-200" : "text-slate-400"}>vs. periode lalu</span>
     </p>
   );
 }
 
-function Kolom({ label, children }) {
+function KartuAngka({ judul, nilai, ikon, children }) {
   return (
-    <label className="block text-sm text-gray-600">
-      {label}
-      <div className="mt-1">{children}</div>
-    </label>
+    <Kartu>
+      <div className="flex items-start justify-between">
+        <p className="text-sm text-slate-500">{judul}</p>
+        <span className="rounded-lg bg-purple-50 p-2 text-purple-600">
+          <Ikon nama={ikon} ukuran={14} />
+        </span>
+      </div>
+      <p className="mt-2 text-2xl font-bold">{nilai}</p>
+      {children}
+    </Kartu>
   );
 }
 
-const kelasInput = "w-full border rounded-lg px-3 py-2 text-gray-900";
+function BarisProduk({ gambar, nama, varian, lencana, kelasLencana }) {
+  return (
+    <li className="flex items-center gap-3">
+      <img src={gambar} alt={nama} className="h-9 w-9 rounded-lg bg-slate-100 object-cover" />
+      <div className="min-w-0 flex-1">
+        <p className="truncate text-sm font-medium">{nama}</p>
+        <p className="truncate text-xs text-slate-400">{varian || "-"}</p>
+      </div>
+      <span className={`whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${kelasLencana}`}>
+        {lencana}
+      </span>
+    </li>
+  );
+}
+
+function GrafikTren({ data }) {
+  const lebarSvg = 640;
+  const tinggiSvg = 220;
+  const kiri = 64;
+  const kanan = 16;
+  const padAtas = 16;
+  const padBawah = 30;
+  const lebar = lebarSvg - kiri - kanan;
+  const tinggi = tinggiSvg - padAtas - padBawah;
+
+  const maks = Math.max(...data.map((d) => d.nilai), 0);
+  const { langkah, puncak, jumlah } = hitungSumbuY(maks);
+
+  const x = (i) => kiri + (data.length === 1 ? lebar / 2 : (i * lebar) / (data.length - 1));
+  const y = (nilai) => padAtas + tinggi - (nilai / puncak) * tinggi;
+
+  const garis = data.map((d, i) => `${i === 0 ? "M" : "L"}${x(i)},${y(d.nilai)}`).join(" ");
+  const area = `${garis} L${x(data.length - 1)},${padAtas + tinggi} L${x(0)},${padAtas + tinggi} Z`;
+  const selang = Math.ceil(data.length / 7);
+
+  return (
+    <svg viewBox={`0 0 ${lebarSvg} ${tinggiSvg}`} className="h-auto w-full" role="img" aria-label="Grafik tren penjualan">
+      {Array.from({ length: jumlah + 1 }, (_, t) => (
+        <g key={t}>
+          <line x1={kiri} x2={lebarSvg - kanan} y1={y(t * langkah)} y2={y(t * langkah)} stroke="#e2e8f0" strokeDasharray="3 3" />
+          <text x={kiri - 8} y={y(t * langkah) + 3} textAnchor="end" fontSize="10" fill="#94a3b8">
+            {`Rp${(t * langkah) / 1e6} jt`}
+          </text>
+        </g>
+      ))}
+
+      <path d={area} fill="#ede9fe" opacity="0.7" />
+      <path d={garis} fill="none" stroke="#7c3aed" strokeWidth="2" strokeLinejoin="round" />
+
+      {data.map((d, i) => (
+        <g key={i}>
+          <circle cx={x(i)} cy={y(d.nilai)} r={data.length > 10 ? 2.5 : 3.5} fill="#fff" stroke="#7c3aed" strokeWidth="2">
+            <title>{`${d.tanggal}: ${formatRupiah(d.nilai)}`}</title>
+          </circle>
+          {i % selang === 0 && (
+            <text x={x(i)} y={tinggiSvg - 8} textAnchor="middle" fontSize="10" fill="#94a3b8">
+              {d.tanggal}
+            </text>
+          )}
+        </g>
+      ))}
+    </svg>
+  );
+}
+
+/* ---------------- Halaman utama ---------------- */
 
 function Admin() {
+  const adalahAdmin = useAdmin();
+  const navigate = useNavigate();
+
   const [produk, setProduk] = useState([]);
-  const [sedangMemuat, setSedangMemuat] = useState(true);
-  const [peran, setPeran] = useState("");
-  const [notif, setNotif] = useState(null);
+  const [pesananAsli, setPesananAsli] = useState([]);
+  const [memuat, setMemuat] = useState(true);
+  const [hari, setHari] = useState(7);
+  const [semuaPesanan, setSemuaPesanan] = useState(false);
+  const [sekarang] = useState(() => Date.now());
 
-  // formTerbuka: null (tutup), "tambah", atau id produk yang diedit
-  const [formTerbuka, setFormTerbuka] = useState(null);
-  const [form, setForm] = useState(FORM_KOSONG);
-  const [menyimpan, setMenyimpan] = useState(false);
-
-  const muatProduk = useCallback(async () => {
-    try {
-      const respons = await api.get("/api/products");
-      setProduk(respons.data.data);
-    } catch (kesalahan) {
-      console.log(kesalahan);
-      setNotif({ jenis: "gagal", teks: "Data produk gagal dimuat." });
-    } finally {
-      setSedangMemuat(false);
-    }
-  }, []);
-
+  // Ambil produk dan pesanan setelah terbukti admin
   useEffect(() => {
-    muatProduk();
+    if (!adalahAdmin) return;
 
-    // Baca peran akun untuk membatasi akses halaman admin
-    api
-      .get("/api/auth/profile")
-      .then((respons) => {
-        const isi = respons.data;
-        const pengguna = isi.data?.user || isi.data || isi.user || isi;
-        setPeran(String(pengguna.role || "").toLowerCase());
-      })
-      .catch((kesalahan) => console.log(kesalahan));
-  }, [muatProduk]);
-
-  const daftarMerek = useMemo(() => {
-    const peta = new Map();
-    produk.forEach((p) => peta.set(p.brand_id, p.brand_name));
-    return [...peta.entries()];
-  }, [produk]);
-
-  const statistik = useMemo(() => {
-    const jumlah = produk.length;
-    const rataRating = jumlah
-      ? produk.reduce((total, p) => total + Number(p.rating_avg || 0), 0) / jumlah
-      : 0;
-    return {
-      jumlah,
-      merek: daftarMerek.length,
-      rataRating: rataRating.toFixed(1),
-      unggulan: produk.filter((p) => p.is_featured).length,
-    };
-  }, [produk, daftarMerek]);
-
-  const ubahForm = (e) => {
-    const { name, value, type, checked } = e.target;
-    setForm((lama) => ({ ...lama, [name]: type === "checkbox" ? checked : value }));
-  };
-
-  const bukaTambah = () => {
-    setForm(FORM_KOSONG);
-    setNotif(null);
-    setFormTerbuka("tambah");
-  };
-
-  const bukaEdit = (item) => {
-    setForm(dariProdukKeForm(item));
-    setNotif(null);
-    setFormTerbuka(item.id);
-  };
-
-  const simpanProduk = async (e) => {
-    e.preventDefault();
-    setMenyimpan(true);
-    setNotif(null);
-
-    try {
-      const body = dariFormKeBody(form);
-      if (formTerbuka === "tambah") {
-        await api.post("/api/products", body);
-      } else {
-        await api.put(`/api/products/${formTerbuka}`, body);
+    const ambilData = async () => {
+      try {
+        const respons = await api.get("/api/products");
+        setProduk(respons.data.data);
+      } catch (kesalahan) {
+        console.log(kesalahan);
       }
-      setFormTerbuka(null);
-      setNotif({ jenis: "sukses", teks: "Produk berhasil disimpan." });
-      await muatProduk();
-    } catch (kesalahan) {
-      console.log(kesalahan);
-      setNotif({
-        jenis: "gagal",
-        teks: pesanGalat(kesalahan, "menyimpan produk"),
-      });
-    } finally {
-      setMenyimpan(false);
-    }
+
+      try {
+        const respons = await api.get("/api/orders");
+        setPesananAsli(normalisasiPesanan(respons));
+      } catch (kesalahan) {
+        console.warn("GET /api/orders gagal:", kesalahan.response?.status, kesalahan.response?.data);
+      }
+
+      setMemuat(false);
+    };
+
+    ambilData();
+  }, [adalahAdmin]);
+
+  // Jika pesanan dari back-end kosong, tampilkan data contoh
+  const pakaiContoh = !memuat && pesananAsli.length === 0;
+
+  const semua = useMemo(
+    () => (pakaiContoh ? buatPesananContoh(produk, sekarang) : pesananAsli),
+    [pakaiContoh, produk, pesananAsli, sekarang]
+  );
+
+  const data = useMemo(() => {
+    const { mulai, akhir, mulaiLalu } = hitungPeriode(sekarang, hari);
+    const periode = saring(semua, mulai, akhir);
+    const urut = [...periode].sort((a, b) => new Date(b.tanggal) - new Date(a.tanggal));
+
+    return {
+      periode: urut,
+      ringkas: ringkasan(periode),
+      lalu: ringkasan(saring(semua, mulaiLalu, mulai)),
+      tren: deretHarian(semua, mulai, hari),
+      terlaris: produkTerlaris(periode, produk),
+    };
+  }, [semua, hari, sekarang, produk]);
+
+  const stokMenipis = useMemo(() => daftarStokMenipis(produk), [produk]);
+
+  const handleLogout = async () => {
+    await keluar();
+    navigate("/login");
   };
 
-  const hapusProduk = async (item) => {
-    if (!window.confirm(`Hapus produk "${item.name}"?`)) return;
-    setNotif(null);
+  const unduhLaporan = () => {
+    const judul = ["Pesanan", "Pelanggan", "Produk", "Tanggal", "Jumlah", "Total", "Status"];
+    const baris = data.periode.map((p) => [
+      p.id,
+      p.pelanggan,
+      p.produk,
+      formatTanggalPendek(p.tanggal),
+      p.unit,
+      p.total,
+      infoStatus(p.status).label,
+    ]);
+    const csv = [judul, ...baris]
+      .map((b) => b.map((sel) => `"${String(sel).replace(/"/g, '""')}"`).join(","))
+      .join("\n");
 
-    try {
-      await api.delete(`/api/products/${item.id}`);
-      setNotif({ jenis: "sukses", teks: "Produk berhasil dihapus." });
-      await muatProduk();
-    } catch (kesalahan) {
-      console.log(kesalahan);
-      setNotif({
-        jenis: "gagal",
-        teks: pesanGalat(kesalahan, "menghapus produk"),
-      });
-    }
+    const blob = new Blob(["\ufeff" + csv], { type: "text/csv;charset=utf-8;" });
+    const alamat = URL.createObjectURL(blob);
+    const tautan = document.createElement("a");
+    tautan.href = alamat;
+    tautan.download = `laporan-ponexa-${pakaiContoh ? "contoh-" : ""}${hari}-hari.csv`;
+    tautan.click();
+    URL.revokeObjectURL(alamat);
   };
 
-  // Jika peran terbaca dan bukan admin, tolak akses
-  if (peran && !peran.includes("admin")) {
+  if (adalahAdmin === null) {
+    return <p className="px-10 py-10">Memeriksa akses...</p>;
+  }
+
+  if (adalahAdmin === false) {
     return (
       <div className="px-10 py-10">
         <h1 className="text-3xl font-bold text-red-500">Akses ditolak</h1>
-        <p className="mt-2 text-gray-600">
-          Halaman ini hanya untuk akun admin.
-        </p>
+        <p className="mt-2 text-gray-600">Halaman ini hanya untuk akun admin.</p>
+        <Link to="/home" className="mt-4 inline-block text-purple-600">← Kembali ke beranda</Link>
       </div>
     );
   }
 
-  if (sedangMemuat) {
+  if (memuat) {
     return <p className="px-10 py-10">Memuat dashboard...</p>;
   }
 
-  const kartuStatistik = [
-    { judul: "Total produk", nilai: statistik.jumlah },
-    { judul: "Jumlah merek", nilai: statistik.merek },
-    { judul: "Rata-rata rating", nilai: statistik.rataRating },
-    { judul: "Produk unggulan", nilai: statistik.unggulan },
-  ];
+  const { ringkas, lalu } = data;
+  const barisPesanan = semuaPesanan ? data.periode.slice(0, 20) : data.periode.slice(0, 4);
 
   return (
-    <div className="px-10 py-10">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-4xl font-bold text-blue-600">Dashboard Admin</h1>
-        <button
-          onClick={bukaTambah}
-          className="bg-purple-600 text-white px-5 py-3 rounded-lg hover:bg-purple-700 transition"
-        >
-          + Tambah Produk
-        </button>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
-        {kartuStatistik.map((kartu) => (
-          <div key={kartu.judul} className="border rounded-xl p-4 bg-white shadow">
-            <p className="text-sm text-gray-500">{kartu.judul}</p>
-            <p className="text-3xl font-bold text-purple-600 mt-1">{kartu.nilai}</p>
+    <div className="min-h-screen bg-white text-slate-900">
+      <div className="mx-auto max-w-6xl px-8 py-6">
+        {/* ---------- Header ---------- */}
+        <header className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <span className="rounded-lg bg-purple-100 p-2 text-purple-600">
+              <Ikon nama="ponsel" ukuran={18} />
+            </span>
+            <div>
+              <p className="text-lg font-bold leading-tight">Ponexa</p>
+              <p className="text-[10px] font-semibold tracking-widest text-slate-400">ADMIN TOKO</p>
+            </div>
           </div>
-        ))}
-      </div>
 
-      {formTerbuka === null && <Notif notif={notif} />}
+          <nav className="hidden gap-8 text-sm font-medium text-purple-600 md:flex">
+            <a href="#ringkasan" className="hover:underline">Ringkasan</a>
+            <a href="#pesanan" className="hover:underline">Pesanan</a>
+            <a href="#produk" className="hover:underline">Produk</a>
+          </nav>
 
-      <div className="overflow-x-auto border rounded-xl bg-white shadow">
-        <table className="w-full text-sm text-left">
-          <thead className="bg-slate-100 text-slate-600">
-            <tr>
-              <th className="p-3">Produk</th>
-              <th className="p-3">Merek</th>
-              <th className="p-3">Harga</th>
-              <th className="p-3">Rating</th>
-              <th className="p-3 text-right">Aksi</th>
-            </tr>
-          </thead>
-          <tbody>
-            {produk.length === 0 && (
-              <tr>
-                <td colSpan="5" className="p-6 text-center text-gray-500">
-                  Belum ada produk.
-                </td>
-              </tr>
-            )}
-            {produk.map((item) => (
-              <tr key={item.id} className="border-t">
-                <td className="p-3">
-                  <div className="flex items-center gap-3">
-                    <img
-                      src={item.variants?.[0]?.image_url}
-                      alt={item.name}
-                      className="w-12 h-12 rounded object-cover bg-gray-100"
+          <div className="flex items-center gap-2">
+            <span className="text-[10px] font-semibold tracking-wider text-slate-500">ADMIN</span>
+            <span className="rounded-lg bg-purple-50 p-2 text-purple-600">
+              <Ikon nama="pengguna" ukuran={18} />
+            </span>
+          </div>
+        </header>
+
+        {/* ---------- Ringkasan ---------- */}
+        <section id="ringkasan" className="scroll-mt-6">
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            <label className="flex items-center gap-2 rounded-lg border border-slate-200 px-3 py-2 text-sm">
+              <Ikon nama="kalender" ukuran={14} />
+              <select
+                value={hari}
+                onChange={(e) => setHari(Number(e.target.value))}
+                className="bg-transparent outline-none"
+              >
+                <option value={7}>7 hari · {labelPeriode(sekarang, 7)}</option>
+                <option value={30}>30 hari · {labelPeriode(sekarang, 30)}</option>
+              </select>
+            </label>
+
+            <button
+              onClick={unduhLaporan}
+              className="flex items-center gap-2 rounded-lg bg-purple-700 px-4 py-2 text-sm font-medium text-white hover:bg-purple-800"
+            >
+              <Ikon nama="unduh" ukuran={14} />
+              Unduh laporan
+            </button>
+          </div>
+
+          {pakaiContoh && (
+            <p className="mt-3 text-xs text-amber-600">
+              Data pesanan dari /api/orders belum tersedia (kosong atau belum bisa diakses),
+              jadi grafik dan tabel pesanan memakai data contoh.
+            </p>
+          )}
+
+          <div className="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-xl bg-purple-900 p-5 text-white">
+              <div className="flex items-start justify-between">
+                <p className="text-sm text-purple-200">Pendapatan bersih</p>
+                <span className="rounded-lg bg-white/10 p-2">
+                  <Ikon nama="dompet" ukuran={14} />
+                </span>
+              </div>
+              <p className="mt-2 text-2xl font-bold">{formatRupiah(ringkas.pendapatan)}</p>
+              <Perubahan gelap nilai={persenPerubahan(ringkas.pendapatan, lalu.pendapatan)} />
+            </div>
+
+            <KartuAngka judul="Pesanan masuk" nilai={ringkas.pesanan} ikon="tas">
+              <Perubahan nilai={persenPerubahan(ringkas.pesanan, lalu.pesanan)} />
+            </KartuAngka>
+
+            <KartuAngka judul="Unit terjual" nilai={ringkas.unit} ikon="ponsel">
+              <Perubahan nilai={persenPerubahan(ringkas.unit, lalu.unit)} />
+            </KartuAngka>
+
+            <KartuAngka judul="Produk stok menipis" nilai={stokMenipis.length} ikon="peringatan">
+              <p className="mt-1 text-xs">
+                {stokMenipis.length > 0 ? (
+                  <span className="font-medium text-orange-500">Perlu restok</span>
+                ) : (
+                  <span className="font-medium text-green-600">Stok aman</span>
+                )}{" "}
+                <span className="text-slate-400">· ≤ {BATAS_STOK_MENIPIS} unit per produk</span>
+              </p>
+            </KartuAngka>
+          </div>
+
+          <div className="mt-6 grid gap-4 lg:grid-cols-3">
+            <Kartu className="lg:col-span-2">
+              <div className="flex items-start justify-between">
+                <div>
+                  <p className="font-semibold">Tren penjualan</p>
+                  <p className="text-xs text-slate-400">Pendapatan bersih per hari</p>
+                </div>
+                <span className="flex items-center gap-2 text-xs text-slate-500">
+                  <span className="h-2 w-2 rounded-full bg-purple-600" />
+                  Pendapatan
+                </span>
+              </div>
+              <div className="mt-4">
+                <GrafikTren data={data.tren} />
+              </div>
+            </Kartu>
+
+            <Kartu>
+              <div className="flex items-start justify-between">
+                <p className="font-semibold">Stok menipis</p>
+                <span className="rounded-full bg-orange-50 px-2.5 py-1 text-xs font-medium text-orange-600">
+                  {stokMenipis.length} produk
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-slate-400">
+                Varian dengan stok {BATAS_STOK_MENIPIS} unit atau kurang.
+              </p>
+
+              {stokMenipis.length === 0 ? (
+                <p className="mt-6 text-sm text-slate-500">Semua stok masih aman.</p>
+              ) : (
+                <ul className="mt-4 space-y-3">
+                  {stokMenipis.slice(0, 4).map((item) => (
+                    <BarisProduk
+                      key={`${item.nama}-${item.varian}`}
+                      gambar={item.gambar}
+                      nama={item.nama}
+                      varian={item.varian}
+                      lencana={`${item.stok} unit`}
+                      kelasLencana="bg-orange-50 text-orange-600"
                     />
-                    <span className="font-medium">{item.name}</span>
-                  </div>
-                </td>
-                <td className="p-3">{item.brand_name}</td>
-                <td className="p-3">{formatRupiah(item.base_price)}</td>
-                <td className="p-3">⭐ {item.rating_avg}</td>
-                <td className="p-3 text-right whitespace-nowrap">
-                  <button
-                    onClick={() => bukaEdit(item)}
-                    className="px-3 py-1 border rounded-lg mr-2 hover:bg-gray-50"
-                  >
-                    Edit
-                  </button>
-                  <button
-                    onClick={() => hapusProduk(item)}
-                    className="px-3 py-1 bg-red-500 text-white rounded-lg"
-                  >
-                    Hapus
-                  </button>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
-
-      {/* ---------- FORMULIR TAMBAH / EDIT (MODAL) ---------- */}
-      {formTerbuka !== null && (
-        <div
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4"
-          onClick={() => setFormTerbuka(null)}
-        >
-          <form
-            onSubmit={simpanProduk}
-            onClick={(e) => e.stopPropagation()}
-            className="max-h-[90vh] w-full max-w-2xl overflow-y-auto rounded-2xl bg-white p-6"
-          >
-            <div className="flex items-center justify-between mb-4">
-              <h2 className="text-xl font-bold">
-                {formTerbuka === "tambah" ? "Tambah Produk" : "Edit Produk"}
-              </h2>
-              <button
-                type="button"
-                onClick={() => setFormTerbuka(null)}
-                className="text-gray-400 hover:text-gray-700"
-              >
-                ✕
-              </button>
-            </div>
-
-            <Notif notif={notif} />
-
-            <div className="grid md:grid-cols-2 gap-4">
-              <Kolom label="Nama produk">
-                <input name="name" value={form.name} onChange={ubahForm} required className={kelasInput} />
-              </Kolom>
-              <Kolom label="Slug (kosongkan agar otomatis)">
-                <input name="slug" value={form.slug} onChange={ubahForm} className={kelasInput} />
-              </Kolom>
-              <Kolom label="Merek">
-                <select name="brand_id" value={form.brand_id} onChange={ubahForm} required className={kelasInput}>
-                  <option value="">Pilih merek</option>
-                  {daftarMerek.map(([id, nama]) => (
-                    <option key={id} value={id}>{nama}</option>
                   ))}
-                </select>
-              </Kolom>
-              <Kolom label="Harga (Rp)">
-                <input name="base_price" type="number" min="0" value={form.base_price} onChange={ubahForm} required className={kelasInput} />
-              </Kolom>
-              <Kolom label="Garansi">
-                <input name="warranty_info" value={form.warranty_info} onChange={ubahForm} className={kelasInput} />
-              </Kolom>
-              <Kolom label="Link gambar">
-                <input name="image_url" value={form.image_url} onChange={ubahForm} className={kelasInput} />
-              </Kolom>
-              <Kolom label="Warna">
-                <input name="color_name" value={form.color_name} onChange={ubahForm} className={kelasInput} />
-              </Kolom>
-              <Kolom label="Penyimpanan (GB)">
-                <input name="storage_gb" type="number" min="0" value={form.storage_gb} onChange={ubahForm} className={kelasInput} />
-              </Kolom>
-              <Kolom label="RAM (GB)">
-                <input name="ram_gb" type="number" min="0" value={form.ram_gb} onChange={ubahForm} className={kelasInput} />
-              </Kolom>
-              <Kolom label="Chipset">
-                <input name="chipset" value={form.chipset} onChange={ubahForm} className={kelasInput} />
-              </Kolom>
-              <Kolom label="Baterai (mAh)">
-                <input name="battery_mah" type="number" min="0" value={form.battery_mah} onChange={ubahForm} className={kelasInput} />
-              </Kolom>
-              <Kolom label="Kamera utama">
-                <input name="main_camera" value={form.main_camera} onChange={ubahForm} className={kelasInput} />
-              </Kolom>
-              <Kolom label="Ukuran layar">
-                <input name="screen_size" value={form.screen_size} onChange={ubahForm} className={kelasInput} />
-              </Kolom>
-              <label className="flex items-center gap-2 text-sm text-gray-600 mt-6">
-                <input name="is_featured" type="checkbox" checked={form.is_featured} onChange={ubahForm} className="h-4 w-4 accent-purple-600" />
-                Tampilkan sebagai produk unggulan
-              </label>
-            </div>
+                </ul>
+              )}
 
-            <div className="mt-4">
-              <Kolom label="Deskripsi">
-                <textarea name="description" value={form.description} onChange={ubahForm} rows="3" className={kelasInput} />
-              </Kolom>
-            </div>
+              <Link to="/admin/stok" className="mt-5 inline-block text-sm font-medium text-purple-600 hover:underline">
+                Kelola stok →
+              </Link>
+            </Kartu>
+          </div>
+        </section>
 
-            <div className="mt-6 flex gap-3">
+        {/* ---------- Pesanan ---------- */}
+        <section id="pesanan" className="mt-14 scroll-mt-6">
+          <h2 className="text-3xl font-bold">Pesanan</h2>
+
+          <Kartu className="mt-6 !p-0">
+            <div className="flex items-start justify-between p-5">
+              <div>
+                <p className="font-semibold">Pesanan terbaru</p>
+                <p className="text-xs text-slate-400">
+                  {semuaPesanan ? "Pesanan dalam periode ini." : "Empat pesanan terakhir dalam periode ini."}
+                </p>
+              </div>
               <button
-                type="submit"
-                disabled={menyimpan}
-                className="flex-1 bg-purple-600 text-white py-3 rounded-lg disabled:opacity-60"
+                onClick={() => setSemuaPesanan(!semuaPesanan)}
+                className="text-sm font-medium text-purple-600 hover:underline"
               >
-                {menyimpan ? "Menyimpan..." : "Simpan"}
-              </button>
-              <button
-                type="button"
-                onClick={() => setFormTerbuka(null)}
-                className="flex-1 border py-3 rounded-lg"
-              >
-                Batal
+                {semuaPesanan ? "Ringkas ←" : "Semua pesanan →"}
               </button>
             </div>
-          </form>
-        </div>
-      )}
+
+            <div className="overflow-x-auto">
+              <table className="w-full text-left text-sm">
+                <thead className="bg-slate-50 text-xs text-slate-500">
+                  <tr>
+                    <th className="px-5 py-3 font-medium">Pesanan</th>
+                    <th className="px-5 py-3 font-medium">Pelanggan</th>
+                    <th className="px-5 py-3 font-medium">Produk</th>
+                    <th className="px-5 py-3 font-medium">Tanggal</th>
+                    <th className="px-5 py-3 font-medium">Total</th>
+                    <th className="px-5 py-3 font-medium">Status</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {barisPesanan.length === 0 && (
+                    <tr>
+                      <td colSpan="6" className="px-5 py-8 text-center text-slate-400">
+                        Belum ada pesanan pada periode ini.
+                      </td>
+                    </tr>
+                  )}
+                  {barisPesanan.map((p, i) => {
+                    const status = infoStatus(p.status);
+                    return (
+                      <tr key={`${p.id}-${i}`} className="border-t border-slate-100">
+                        <td className="px-5 py-3 font-semibold text-purple-700">{p.id}</td>
+                        <td className="px-5 py-3">{p.pelanggan}</td>
+                        <td className="px-5 py-3">{p.produk}</td>
+                        <td className="whitespace-nowrap px-5 py-3 text-slate-500">{formatTanggalPendek(p.tanggal)}</td>
+                        <td className="whitespace-nowrap px-5 py-3 font-semibold">{formatRupiah(p.total)}</td>
+                        <td className="px-5 py-3">
+                          <span className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-2.5 py-1 text-xs font-medium ${status.kelas}`}>
+                            <span className={`h-1.5 w-1.5 rounded-full ${status.titik}`} />
+                            {status.label}
+                          </span>
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+
+            <div className="flex items-center justify-between border-t border-slate-100 px-5 py-3 text-xs text-slate-400">
+              <span>Menampilkan {barisPesanan.length} dari {data.periode.length} pesanan</span>
+              {pakaiContoh && <span>Data contoh</span>}
+            </div>
+          </Kartu>
+        </section>
+
+        {/* ---------- Produk ---------- */}
+        <section id="produk" className="mt-14 scroll-mt-6">
+          <h2 className="text-3xl font-bold">Produk</h2>
+
+          <div className="mt-6 grid gap-6 lg:grid-cols-3">
+            <div className="flex flex-wrap items-center gap-8 lg:col-span-2">
+              {[
+                { nilai: produk.length, label: "Produk tersimpan", ikon: "hati", warna: "bg-indigo-100 text-indigo-600" },
+                { nilai: totalStok(produk), label: "Total stok", ikon: "kotak", warna: "bg-emerald-100 text-emerald-600" },
+                { nilai: ringkas.unit, label: `Terjual (${hari} hari)`, ikon: "tas", warna: "bg-pink-100 text-pink-600" },
+              ].map((item) => (
+                <div key={item.label} className="flex items-center gap-3">
+                  <span className={`rounded-full p-3 ${item.warna}`}>
+                    <Ikon nama={item.ikon} ukuran={18} />
+                  </span>
+                  <div>
+                    <p className="text-2xl font-bold leading-tight">{item.nilai}</p>
+                    <p className="text-xs text-slate-500">{item.label}</p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <Kartu>
+              <div className="flex items-start justify-between">
+                <p className="font-semibold">Terlaris</p>
+                <span className="rounded-full bg-orange-50 px-2.5 py-1 text-xs font-medium text-orange-600">
+                  {data.terlaris.length} produk
+                </span>
+              </div>
+              <p className="mt-1 text-xs text-slate-400">Varian dengan penjualan tertinggi.</p>
+
+              {data.terlaris.length === 0 ? (
+                <p className="mt-6 text-sm text-slate-500">Belum ada penjualan pada periode ini.</p>
+              ) : (
+                <ul className="mt-4 space-y-3">
+                  {data.terlaris.map((item) => (
+                    <BarisProduk
+                      key={item.nama}
+                      gambar={item.gambar}
+                      nama={item.nama}
+                      varian={item.varian}
+                      lencana={`${item.unit} unit`}
+                      kelasLencana="bg-purple-50 text-purple-700"
+                    />
+                  ))}
+                </ul>
+              )}
+
+              <Link to="/admin/stok" className="mt-5 inline-block text-sm font-medium text-purple-600 hover:underline">
+                Kelola stok →
+              </Link>
+            </Kartu>
+          </div>
+        </section>
+
+        {/* ---------- Kaki halaman ---------- */}
+        <footer className="mt-16 space-y-1 pb-6 text-sm">
+          <Link to="/home" className="block text-slate-700 hover:underline">Kembali</Link>
+          <button onClick={handleLogout} className="block text-red-600 hover:underline">
+            Keluar dari akun
+          </button>
+        </footer>
+      </div>
     </div>
   );
 }

@@ -84,7 +84,7 @@ function Profile() {
     return <p className="px-10 py-10">Memuat profil...</p>;
   }
 
-  const adalahAdmin = String(pengguna.role || "").toLowerCase().includes("admin");
+  const adalahAdmin = pengguna.is_admin === true || pengguna.is_admin === "true";
 
   return (
     <div className="px-10 py-10">
@@ -152,7 +152,7 @@ function Profile() {
             </p>
 
             <p className="mt-4">
-              Peran: {pengguna.role || "Customer"}
+              Peran: {adalahAdmin ? "Admin" : "Pelanggan"}
             </p>
 
             <button
