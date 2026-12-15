@@ -10,6 +10,8 @@ import Cart from "../pages/cart";
 import ProductDetail from "../pages/prodeucdetail";
 import Profile from "../pages/profile";
 import Opening from "../pages/opening";
+import Favorit from "../pages/favorit";
+import Admin from "../pages/admin";
 import ProtectedRoute from "../components/ProtectedRoute";
 
 function AppRoutes() {
@@ -22,6 +24,7 @@ function AppRoutes() {
       <Route path="/register" element={<Register />} />
       <Route path="/catalog" element={<Catalog />} />
       <Route path="/compare" element={<Compare />} />
+      <Route path="/favorit" element={<Favorit />} />
       <Route path="/product-detail/:id" element={<ProductDetail />} />
 
       {/* Halaman yang wajib login */}
@@ -29,6 +32,7 @@ function AppRoutes() {
         <Route path="/home" element={<Home />} />
         <Route path="/cart" element={<Cart />} />
         <Route path="/profile" element={<Profile />} />
+        <Route path="/admin" element={<Admin />} />
       </Route>
     </Routes>
   );

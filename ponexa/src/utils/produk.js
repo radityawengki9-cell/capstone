@@ -17,6 +17,7 @@ export function petakanProduk(produk) {
     name: produk.name,
     brand: produk.brand_name,
     image: varian.image_url,
+    variantId: varian.id,
     price: Number(varian.price ?? produk.base_price),
     hargaAsli: varian.original_price,
     warna: varian.color_name,

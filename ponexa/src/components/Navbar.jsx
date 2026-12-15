@@ -63,6 +63,9 @@ function Navbar() {
             >
               Cart ({cart.length})
             </Link>
+            <Link to="/favorit" className={`hover:text-purple-600 ${darkMode ? "text-white" : "text-black"}`}>
+              Favorit
+            </Link>
 
             <Link
               to="/profile"

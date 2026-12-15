@@ -4,11 +4,7 @@ import { formatRupiah } from "../utils/produk";
 
 
 function Cart() {
-  const { cart, setCart } = useContext(CartContext);
-
-  const removeFromCart = (index) => {
-  setCart(cart.filter((_, i) => i !== index));
-  };
+  const { cart, hapusDariKeranjang } = useContext(CartContext);
 
   const totalHarga = cart.reduce(
     (jumlah, produk) => jumlah + Number(produk.price || 0),
@@ -59,7 +55,7 @@ function Cart() {
 
             <p>⭐ {product.rating}</p>
 
-            <button onClick={() => removeFromCart(index)} className="mt-3 bg-red-500 text-white px-4 py-2 rounded">
+            <button onClick={() => hapusDariKeranjang(index)} className="mt-3 bg-red-500 text-white px-4 py-2 rounded">
               Hapus
             </button>
           </div>

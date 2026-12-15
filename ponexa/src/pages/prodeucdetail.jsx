@@ -8,7 +8,9 @@ import { useEffect, useState } from "react";
 function ProductDetail() {
   const [product, setProduct] = useState(null);
   const { id } = useParams();
-  const { cart, setCart } = useContext(CartContext);
+  const { tambahKeKeranjang } = useContext(CartContext);
+  const [menambah, setMenambah] = useState(false);
+  const [pesan, setPesan] = useState("");
 
   useEffect(() => {
       axios
@@ -23,8 +25,11 @@ function ProductDetail() {
           console.log(error);
         });
     }, [id]);
-      const addToCart = () => {
-      setCart([...cart, petakanProduk(product)]);
+      const addToCart = async () => {
+      setMenambah(true);
+      await tambahKeKeranjang(petakanProduk(product));
+      setMenambah(false);
+      setPesan("Produk ditambahkan ke keranjang.");
       };
 
       if (!product) {
@@ -92,9 +97,15 @@ function ProductDetail() {
       Garansi: {product.warranty_info}
     </p>
 
-      <button onClick={addToCart} className="mt-6 bg-blue-600 text-white px-6 py-3 rounded-lg">
-        Tambah ke Keranjang
+      <button
+        onClick={addToCart}
+        disabled={menambah}
+        className="mt-6 bg-blue-600 text-white px-6 py-3 rounded-lg disabled:opacity-60"
+      >
+        {menambah ? "Menambahkan..." : "Tambah ke Keranjang"}
       </button>
+
+      {pesan && <p className="mt-3 text-green-600">{pesan}</p>}
 
       </div>
     </div>
