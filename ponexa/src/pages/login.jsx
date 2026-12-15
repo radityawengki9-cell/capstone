@@ -1,25 +1,46 @@
 import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { useState } from "react";
+import axios from "axios";
 
 function Login() {
 
   const [email, setEmail] = useState("");
   const [error, setError] = useState("");
+  const [password, setPassword] = useState("");
 
 
   const navigate = useNavigate();
 
-    const handleLogin = (e) => {
+   const handleLogin = async (e) => {
       e.preventDefault();
-
-      if (!email.includes("@gmail.com")) {
-        setError("masukkan alamat emali yg benar");
-        return;
-      }
-
       setError("");
-      navigate("/home");
+
+      try {
+        const response = await axios.post(
+          "https://capstone-ponexa-backend.vercel.app/api/auth/login",
+          {
+            email,
+            password,
+          }
+        );
+
+        console.log(response.data);
+
+        // Simpan token jika back-end mengirimkannya
+        const token = response.data?.token || response.data?.data?.token;
+        if (token) {
+          localStorage.setItem("token", token);
+        } else {
+          console.warn("Token tidak ditemukan pada respons login");
+        }
+        localStorage.setItem("statusLogin", "true");
+
+        navigate("/home");
+      } catch (error) {
+        console.log(error);
+        setError("Email atau password salah");
+      }
     };
 
   return (
@@ -76,6 +97,8 @@ function Login() {
             <input
               type="password"
               placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="border p-3 rounded-lg"
             />
 

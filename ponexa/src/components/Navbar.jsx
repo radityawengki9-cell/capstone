@@ -1,7 +1,8 @@
 import { Link } from "react-router-dom";
 import { useContext } from "react";
 import { CartContext } from "../context/cartcontext";
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
+import { sudahLogin, keluar } from "../utils/auth";
 import { ThemeContext } from "../context/ThemeContext";
 
 
@@ -11,6 +12,12 @@ function Navbar() {
   const { cart } = useContext(CartContext);
 
   const location = useLocation();
+  const navigate = useNavigate();
+
+  const handleLogout = async () => {
+    await keluar();
+    navigate("/login");
+  };
 
     if (
     location.pathname === "/" ||
@@ -40,6 +47,8 @@ function Navbar() {
               Catalog
             </Link>
 
+           
+
             
           </div>
 
@@ -61,6 +70,8 @@ function Navbar() {
             >
               Profile
             </Link>
+
+          
 
             <button
             onClick={() => setDarkMode(!darkMode)}

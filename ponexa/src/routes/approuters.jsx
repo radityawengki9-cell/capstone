@@ -6,25 +6,30 @@ import Login from "../pages/login";
 import Register from "../pages/register";
 import Catalog from "../pages/catalog";
 import Compare from "../pages/compare";
-import Cart from "../pages/Cart";
+import Cart from "../pages/cart";
 import ProductDetail from "../pages/prodeucdetail";
 import Profile from "../pages/profile";
 import Opening from "../pages/opening";
+import ProtectedRoute from "../components/ProtectedRoute";
 
 function AppRoutes() {
   return (
     <Routes>
+      {/* Halaman terbuka untuk semua orang */}
       <Route path="/" element={<Opening />} />
       <Route path="/landing" element={<Landing />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Register />} />
       <Route path="/catalog" element={<Catalog />} />
       <Route path="/compare" element={<Compare />} />
-      <Route path="/cart" element={<Cart />} />
-      <Route path="/home" element={<Home />}/>
-      <Route path="/product-detail/:id" element={<ProductDetail/>}/>
-      <Route path="/profile" element={<Profile/>}/>
+      <Route path="/product-detail/:id" element={<ProductDetail />} />
 
+      {/* Halaman yang wajib login */}
+      <Route element={<ProtectedRoute />}>
+        <Route path="/home" element={<Home />} />
+        <Route path="/cart" element={<Cart />} />
+        <Route path="/profile" element={<Profile />} />
+      </Route>
     </Routes>
   );
 }

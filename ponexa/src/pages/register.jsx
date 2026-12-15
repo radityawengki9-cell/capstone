@@ -1,23 +1,38 @@
 import { Link } from "react-router-dom";
 import { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import axios from "axios";
 
-function Login() {
-  const navigate = useNavigate();
+function Register() {
+    const navigate = useNavigate();
+    const [email, setEmail] = useState("");
+    const [error, setError] = useState("");
+    const [name, setName] = useState("");
+    const [password, setPassword] = useState("");
 
-  const [email, setEmail] = useState("");
-  const [error, setError] = useState("");
-
-  const handleRegister = (e) => {
+    const handleRegister = async (e) => {
     e.preventDefault();
-
-    if (!email.includes("@gmail.com")) {
-      setError("masukkan alamat emali yg benar");
-      return;
-    }
-
     setError("");
-    navigate("/login");
+
+    try {
+      const response = await axios.post(
+        "https://capstone-ponexa-backend.vercel.app/api/auth/register",
+        {
+          name,
+          email,
+          password,
+        }
+      );
+
+      console.log(response.data);
+
+      navigate("/login");
+    } catch (err) {
+      console.log(err);
+      setError(
+        err.response?.data?.message || "Register gagal, silakan coba lagi."
+      );
+    }
   };
     return (
     <div className="grid md:grid-cols-2 min-h-screen">
@@ -65,6 +80,8 @@ function Login() {
             <input
               type="text"
               placeholder="Nama Lengkap"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               className="border p-3 rounded-lg"
             />
             
@@ -80,6 +97,8 @@ function Login() {
             <input
               type="password"
               placeholder="Password"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
               className="border p-3 rounded-lg"
             />
 
@@ -99,7 +118,7 @@ function Login() {
             <p className="text-center mt-4">
               Sudah punya akun?{" "}
               <Link
-                to="/register"
+                to="/login"
                 className="text-purple-600 font-semibold hover:underline"
               >
                 Login
@@ -113,4 +132,4 @@ function Login() {
   );
 }
 
-export default Login;
+export default Register;

@@ -1,27 +1,42 @@
-import { Link } from "react-router-dom";
 import { useParams } from "react-router-dom";
 import { useContext } from "react";
 import { CartContext } from "../context/cartcontext";
-import products from "../Data/product";
+import axios from "axios";
+import { petakanProduk } from "../utils/produk";
+import { useEffect, useState } from "react";
 
 function ProductDetail() {
+  const [product, setProduct] = useState(null);
   const { id } = useParams();
   const { cart, setCart } = useContext(CartContext);
 
-  const product = products.find(
-    (item) => item.id === Number(id)
-  );
+  useEffect(() => {
+      axios
+        .get(
+          `https://capstone-ponexa-backend.vercel.app/api/products/${id}`
+        )
+        .then((response) => {
+          setProduct(response.data.data);
+          console.log(response.data.data);
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+    }, [id]);
+      const addToCart = () => {
+      setCart([...cart, petakanProduk(product)]);
+      };
 
-  const addToCart = () => {
-  setCart([...cart, product]);
-  };
+      if (!product) {
+      return <h1>Loading...</h1>;
+    }
 
   return (
   <div className="px-10 py-10">
     <div className="grid md:grid-cols-2 gap-10 items-center">
     <div>
     <img
-      src={product.image}
+      src={product.variants?.[0]?.image_url}
       alt={product.name}
       className="w-64 rounded-lg mb-6"
     />
@@ -34,27 +49,47 @@ function ProductDetail() {
     </h1>
 
     <p className="mt-4 text-yellow-500">
-      ⭐ {product.rating}
+      ⭐ {product.rating_avg}
     </p>
 
     <h2 className="mt-6 text-2xl font-semibold">
-      {product.price}
+     Rp {Number(product.base_price).toLocaleString("id-ID")}
     </h2>
 
     <p className="mt-4 text-gray-600">
       {product.description}
     </p>
 
-    <p className="mt-4">
-      Kategori: {product.category}
+    <p className="text-sm text-gray-500 mt-2">
+      {product.brand_name}
     </p>
 
     <p>
-      RAM: {product.ram}
+      RAM: {product.specs?.ram_gb} GB
     </p>
 
     <p>
-      Storage: {product.storage}
+      Storage:
+      {" "}
+      {product.variants?.[0]?.storage_gb
+        ? `${product.variants[0].storage_gb} GB`
+        : "-"}
+    </p>
+
+    <p>
+      Chipset: {product.specs?.chipset}
+    </p>
+
+    <p>
+      Baterai: {product.specs?.battery_mah} mAh
+    </p>
+
+    <p>
+      Review: {product.review_count}
+    </p>
+
+    <p>
+      Garansi: {product.warranty_info}
     </p>
 
       <button onClick={addToCart} className="mt-6 bg-blue-600 text-white px-6 py-3 rounded-lg">

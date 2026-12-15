@@ -1,12 +1,23 @@
 import { Link } from "react-router-dom";
-import products from "../Data/product";
+import { useEffect, useState } from "react";
+import api from "../api/api";
+import { petakanProduk, formatRupiah } from "../utils/produk";
 import ProductCard from "../components/productcart";
 
 
 function Home() {
+  const [products, setProducts] = useState([]);
+
+  useEffect(() => {
+    api
+      .get("/api/products")
+      .then((respons) => setProducts(respons.data.data.map(petakanProduk)))
+      .catch((kesalahan) => console.log(kesalahan));
+  }, []);
+
   const favoriteProducts = [...products]
-  .sort((a, b) => b.rating - a.rating)
-  .slice(0, 4);
+    .sort((a, b) => Number(b.rating) - Number(a.rating))
+    .slice(0, 4);
   return (
     <div className="px-10 py-10">
 
@@ -62,7 +73,7 @@ function Home() {
               key={product.id}
               id={product.id}
               name={product.name}
-              price={product.price}
+              price={formatRupiah(product.price)}
               image={product.image}
               rating={product.rating}
             />

@@ -1,12 +1,26 @@
 import ProductCard from "../components/productcart";
-import products from "../Data/product";
-import { useState } from "react";
+import axios from "axios";
+import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 
 
 
 function Catalog() {
     const [search,setSearch]=useState("");
     const [category, setCategory] = useState("All");
+    const [products, setProducts] = useState([]);
+
+    useEffect(() => {
+  axios
+    .get("https://capstone-ponexa-backend.vercel.app/api/products")
+    .then((response) => {
+      setProducts(response.data.data);
+      console.log(response.data);
+    })
+    .catch((error) => {
+      console.log(error);
+    });
+}, []);
 
       const filteredProducts = products.filter((product) => {
         const matchesSearch = product.name
@@ -15,7 +29,7 @@ function Catalog() {
 
       const matchesBrand =
         category === "All" ||
-        product.brand === category;
+        product.brand_name === category;
 
       return matchesSearch && matchesBrand;
 });
@@ -50,9 +64,13 @@ function Catalog() {
           <option value="Samsung">Samsung</option>
           <option value="Xiaomi">Xiaomi</option>
           <option value="OPPO">Oppo</option>
-          <option value="Vivo">Vivo</option>
-          <option value="Google">Google</option>
         </select>
+        <Link
+          to="/compare"
+          className="bg-purple-600 text-white px-5 py-3 rounded-lg whitespace-nowrap hover:bg-purple-700 transition"
+        >
+          Bandingkan →
+        </Link>
       </div>
 
       <p className="mb-6 text-gray-600">
@@ -69,12 +87,12 @@ function Catalog() {
      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
       {filteredProducts.map((product) => (
      <ProductCard
-      key={product.id}
-      id={product.id}
-      name={product.name}
-      price={product.price}
-      image={product.image} 
-      rating={product.rating}
+        key={product.id}
+        id={product.id}
+        name={product.name}
+        image={product.variants?.[0]?.image_url}
+        price={`Rp ${Number(product.base_price).toLocaleString("id-ID")}`}
+        rating={product.rating_avg}
       />
    ))}
       </div>

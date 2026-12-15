@@ -1,5 +1,6 @@
-import { useMemo, useState } from "react";
-import products from "../Data/product";
+import { useEffect, useMemo, useState } from "react";
+import api from "../api/api";
+import { petakanProduk } from "../utils/produk";
  
 /* ============================================================
    KONSTANTA & FUNGSI BANTU
@@ -183,11 +184,10 @@ function KartuProduk({ produk, utama, onGanti, onHapus }) {
  
 function Compare() {
   // Slot perangkat yang dibandingkan: berisi id produk atau null
-  const [slot, setSlot] = useState(() => {
-    const awal = products.slice(0, JUMLAH_SLOT).map((p) => p.id);
-    while (awal.length < JUMLAH_SLOT) awal.push(null);
-    return awal;
-  });
+  const [products, setProducts] = useState([]);
+  const [sedangMemuat, setSedangMemuat] = useState(true);
+  const [pesanKesalahan, setPesanKesalahan] = useState("");
+  const [slot, setSlot] = useState(Array(JUMLAH_SLOT).fill(null));
  
   // Slot yang sedang memilih perangkat (null = pemilih tertutup)
   const [slotAktif, setSlotAktif] = useState(null);
@@ -200,18 +200,41 @@ function Compare() {
       hitung[b] = (hitung[b] || 0) + 1;
     });
     return hitung;
-  }, []);
+  }, [products]);
  
   const daftarPenyimpanan = useMemo(
     () => [...new Set(products.map((p) => p.storage).filter(Boolean))],
-    []
+    [products]
   );
  
   // State filter
-  const [brandDipilih, setBrandDipilih] = useState(() => Object.keys(daftarBrand));
+  const [brandDipilih, setBrandDipilih] = useState([]);
   const [hargaMin, setHargaMin] = useState("");
   const [hargaMaks, setHargaMaks] = useState("");
   const [penyimpanan, setPenyimpanan] = useState("Semua");
+
+  // Ambil data produk dari back-end
+  useEffect(() => {
+    const ambilProduk = async () => {
+      try {
+        const respons = await api.get("/api/products");
+        const daftar = respons.data.data.map(petakanProduk);
+        setProducts(daftar);
+
+        const awal = daftar.slice(0, JUMLAH_SLOT).map((p) => p.id);
+        while (awal.length < JUMLAH_SLOT) awal.push(null);
+        setSlot(awal);
+
+        setBrandDipilih([...new Set(daftar.map((p) => ambilBrand(p)))]);
+      } catch (kesalahan) {
+        console.log(kesalahan);
+        setPesanKesalahan("Data produk gagal dimuat, coba lagi nanti.");
+      } finally {
+        setSedangMemuat(false);
+      }
+    };
+    ambilProduk();
+  }, []);
  
   const resetFilter = () => {
     setBrandDipilih(Object.keys(daftarBrand));
@@ -239,7 +262,7 @@ function Compare() {
       if (penyimpanan !== "Semua" && p.storage !== penyimpanan) return false;
       return true;
     });
-  }, [brandDipilih, hargaMin, hargaMaks, penyimpanan]);
+  }, [products, brandDipilih, hargaMin, hargaMaks, penyimpanan]);
  
   // Objek produk pada tiap slot
   const perangkat = slot.map((id) => products.find((p) => p.id === id) || null);
@@ -263,6 +286,13 @@ function Compare() {
     return angka.map((a) => a === maks);
   };
  
+  if (sedangMemuat) {
+    return <p className="px-10 py-10">Memuat data perbandingan...</p>;
+  }
+  if (pesanKesalahan) {
+    return <p className="px-10 py-10 text-red-500">{pesanKesalahan}</p>;
+  }
+
   const kelasKolom = "grid grid-cols-[1.1fr_1fr_1fr_1fr]";
  
   return (
