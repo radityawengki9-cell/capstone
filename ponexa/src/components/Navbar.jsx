@@ -2,6 +2,7 @@ import { Link, useLocation } from "react-router-dom";
 import { useContext } from "react";
 import { CartContext } from "../context/cartcontext";
 import { ThemeContext } from "../context/ThemeContext";
+import logo from "../assets/logo.png";
 
 // Ikon garis sederhana, warnanya mengikuti warna teks (mendukung mode gelap)
 const IKON = {
@@ -69,9 +70,14 @@ function Navbar() {
         <div className="flex items-center justify-between">
 
           {/* Logo */}
-          <h1 className="text-2xl font-bold text-purple-600">
-            Ponexa
-          </h1>
+          <Link to="/home" className="flex items-center gap-2">
+            <img
+              src={logo}
+              alt="Ponexa"
+              className={`h-10 w-auto ${darkMode ? "rounded-lg bg-white p-1" : ""}`}
+            />
+            <span className="text-2xl font-bold text-purple-600">Ponexa</span>
+          </Link>
           
           {/* Menu */}
           <div className="hidden md:flex gap-8 font-medium">

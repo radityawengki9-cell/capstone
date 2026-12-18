@@ -1,3 +1,4 @@
+import logo from "../assets/logo.png";
     import { Link } from "react-router-dom";
 
 function Opening() {
@@ -13,7 +14,9 @@ function Opening() {
       </div>
 
       <div className="flex-1 flex flex-col justify-center items-center">
-        <h1 className="text-5xl font-bold">
+        <img src={logo} alt="Ponexa" className="h-28 w-auto" />
+
+        <h1 className="mt-4 text-5xl font-bold">
           Ponexa
         </h1>
 

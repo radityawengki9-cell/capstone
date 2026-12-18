@@ -1,3 +1,4 @@
+import logo from "../assets/logo.png";
 /* ============================================================
    DATA FOOTER
    (Jika memakai react-router, ganti <a href> menjadi <Link to>)
@@ -70,7 +71,10 @@ if (
         <div className="grid grid-cols-2 gap-10 lg:grid-cols-[1.6fr_1fr_1fr_1fr]">
           {/* Merek */}
           <div className="col-span-2 lg:col-span-1">
-            <h2 className="text-xl font-bold text-white">Ponexa</h2>
+            <div className="flex items-center gap-3">
+              <img src={logo} alt="Ponexa" className="h-10 w-auto rounded-lg bg-white p-1" />
+              <h2 className="text-xl font-bold text-white">Ponexa</h2>
+            </div>
             <p className="mt-1 text-xs text-gray-300">Your Phone, Your World</p>
             <p className="mt-4 max-w-xs text-xs leading-relaxed">
               Tampilan perangkat yang tepat untuk cerita, karya, dan

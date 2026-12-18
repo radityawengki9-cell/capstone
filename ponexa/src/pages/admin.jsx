@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import api from "../api/api";
 import { keluar } from "../utils/auth";
+import logo from "../assets/logo.png";
 import { useAdmin } from "../utils/useAdmin";
 import { formatRupiah } from "../utils/produk";
 import {
@@ -324,9 +325,7 @@ function Admin() {
         {/* ---------- Header ---------- */}
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <span className="rounded-lg bg-purple-100 p-2 text-purple-600">
-              <Ikon nama="ponsel" ukuran={18} />
-            </span>
+            <img src={logo} alt="Ponexa" className="h-10 w-auto" />
             <div>
               <p className="text-lg font-bold leading-tight">Ponexa</p>
               <p className="text-[10px] font-semibold tracking-widest text-slate-400">ADMIN TOKO</p>
