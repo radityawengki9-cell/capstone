@@ -19,16 +19,16 @@ function Home() {
     .sort((a, b) => Number(b.rating) - Number(a.rating))
     .slice(0, 4);
   return (
-    <div className="px-10 py-10">
+    <div className="px-4 py-6 sm:px-10 sm:py-10">
 
       {/* Hero Banner */}
-      <div className="bg-purple-100 rounded-3xl p-10 grid md:grid-cols-2 items-center">
+      <div className="bg-purple-100 rounded-3xl p-6 md:p-10 grid gap-8 md:grid-cols-2 items-center">
         <div>
           <p className="text-purple-600 font-semibold">
             SMARTPHONE COLLECTION
           </p>
 
-          <h1 className="text-5xl font-bold mt-4">
+          <h1 className="text-4xl md:text-5xl font-bold mt-4">
             Upgrade Your
             Smartphone Today
           </h1>
@@ -46,15 +46,15 @@ function Home() {
         </div>
 
         <div className="flex justify-center">
-          <div className="w-72 h-72 bg-white rounded-3xl flex items-center justify-center">
+          <div className="w-full max-w-xs h-56 md:h-72 bg-white rounded-3xl flex items-center justify-center">
             Smartphone Image
           </div>
         </div>
       </div>
 
       <div className="mt-16">
-        <div className="flex justify-between items-center mb-6">
-          <h2 className="text-3xl font-bold">
+        <div className="flex flex-wrap justify-between items-center gap-2 mb-6">
+          <h2 className="text-2xl md:text-3xl font-bold">
             Favorit untuk keseharianmu
           </h2>
 
@@ -67,7 +67,7 @@ function Home() {
         </div>
 
         
-        <div className="grid md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
           {favoriteProducts.map((product) => (
             <ProductCard
               key={product.id}
@@ -81,8 +81,8 @@ function Home() {
         </div>
       </div>
 
-      <div className="bg-black text-white rounded-3xl mt-16 p-10">
-        <h2 className="text-4xl font-bold">
+      <div className="bg-black text-white rounded-3xl mt-16 p-6 md:p-10">
+        <h2 className="text-3xl md:text-4xl font-bold">
           Bandingkan HP Yang
           Ingin Kamu Beli
         </h2>

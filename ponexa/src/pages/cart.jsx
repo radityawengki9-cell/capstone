@@ -12,8 +12,8 @@ function Cart() {
   );
 
   return (
-    <div className="px-10 py-10">
-      <h1 className="text-4xl font-bold text-blue-600 mb-6">
+    <div className="px-4 py-6 sm:px-10 sm:py-10">
+      <h1 className="text-3xl font-bold text-blue-600 mb-6 sm:text-4xl">
         Shopping Cart
       </h1>
 

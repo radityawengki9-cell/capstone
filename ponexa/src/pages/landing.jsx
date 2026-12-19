@@ -2,7 +2,7 @@ import { Link } from "react-router-dom";
 
 function Landing() {
   return (
-   <section className="px-10 py-20">
+   <section className="px-4 py-10 sm:px-10 sm:py-20">
   <div className="grid md:grid-cols-2 gap-10 items-center min-h-screen">
 
     <div>
@@ -10,7 +10,7 @@ function Landing() {
         YOUR PHONE, YOUR WORLD
       </p>
 
-      <h1 className="text-6xl font-bold mt-4">
+      <h1 className="text-4xl font-bold mt-4 sm:text-5xl md:text-6xl">
         Duniamu, dalam{" "}
         <span className="text-purple-600">
           genggaman.

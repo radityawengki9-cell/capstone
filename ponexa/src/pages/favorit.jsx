@@ -6,8 +6,8 @@ function Favorit() {
   const { daftar } = useFavorit();
 
   return (
-    <div className="px-10 py-10">
-      <h1 className="text-4xl font-bold text-blue-600 mb-6">
+    <div className="px-4 py-6 sm:px-10 sm:py-10">
+      <h1 className="text-3xl font-bold text-blue-600 mb-6 sm:text-4xl">
         Produk Favorit
       </h1>
 
@@ -19,7 +19,7 @@ function Favorit() {
           </Link>
         </p>
       ) : (
-        <div className="grid md:grid-cols-4 gap-6">
+        <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-4 gap-6">
           {daftar.map((produk) => (
             <ProductCard
               key={produk.id}

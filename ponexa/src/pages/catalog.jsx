@@ -1,7 +1,8 @@
+import { Link } from "react-router-dom";
 import ProductCard from "../components/productcart";
 import axios from "axios";
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+
 
 
 
@@ -36,8 +37,8 @@ function Catalog() {
       
 
   return (
-    <div className="px-10 py-10">
-      <h1 className="text-5xl font-bold mb-3">
+    <div className="px-4 py-6 sm:px-10 sm:py-10">
+      <h1 className="text-3xl font-bold mb-3 sm:text-5xl">
         Temukan Smartphone Pilihanmu
       </h1>
 
@@ -45,19 +46,19 @@ function Catalog() {
         Bandingkan, cari, dan pilih smartphone terbaik sesuai kebutuhanmu.
       </p>
 
-      <div className="bg-white shadow rounded-xl p-4 mb-8 flex gap-4">
+      <div className="bg-white shadow rounded-xl p-4 mb-8 flex flex-col gap-3 sm:flex-row sm:gap-4">
         <input
           type="text"
           placeholder="Cari produk..."
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="border p-3 rounded-lg flex-1"
+          className="border p-3 rounded-lg w-full min-w-0 sm:flex-1"
         />
 
         <select
           value={category}
           onChange={(e) => setCategory(e.target.value)}
-          className="border p-3 rounded-lg"
+          className="border p-3 rounded-lg w-full sm:w-auto"
         >
           <option value="All">All</option>
           <option value="Apple">Apple</option>
@@ -65,9 +66,10 @@ function Catalog() {
           <option value="Xiaomi">Xiaomi</option>
           <option value="OPPO">Oppo</option>
         </select>
+
         <Link
           to="/compare"
-          className="bg-purple-600 text-white px-5 py-3 rounded-lg whitespace-nowrap hover:bg-purple-700 transition"
+          className="bg-purple-600 text-white px-5 py-3 rounded-lg text-center whitespace-nowrap hover:bg-purple-700 transition"
         >
           Bandingkan →
         </Link>

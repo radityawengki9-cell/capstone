@@ -66,17 +66,17 @@ function Navbar() {
     ];
 
     return (
-      <nav className={`px-8 py-4 shadow-sm ${darkMode ? "bg-gray-900 text-white" : "bg-white text-black"}`}>
+      <nav className={`px-4 py-3 sm:px-8 sm:py-4 shadow-sm ${darkMode ? "bg-gray-900 text-white" : "bg-white text-black"}`}>
         <div className="flex items-center justify-between">
 
           {/* Logo */}
-          <Link to="/home" className="flex items-center gap-2">
+          <Link to="/home" className="flex shrink-0 items-center gap-2">
             <img
               src={logo}
               alt="Ponexa"
-              className={`h-10 w-auto ${darkMode ? "rounded-lg bg-white p-1" : ""}`}
+              className={`h-8 w-auto sm:h-10 ${darkMode ? "rounded-lg bg-white p-1" : ""}`}
             />
-            <span className="text-2xl font-bold text-purple-600">Ponexa</span>
+            <span className="text-xl font-bold text-purple-600 sm:text-2xl">Ponexa</span>
           </Link>
           
           {/* Menu */}
@@ -91,7 +91,7 @@ function Navbar() {
           </div>
 
           {/* Ikon Keranjang, Favorit, Profil + Mode gelap */}
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-0.5 sm:gap-2">
 
             {menuIkon.map((item) => (
               <Link
@@ -99,7 +99,7 @@ function Navbar() {
                 to={item.ke}
                 title={item.label}
                 aria-label={item.label}
-                className={`relative rounded-lg p-2 transition hover:text-purple-600 ${
+                className={`relative rounded-lg p-1.5 transition sm:p-2 hover:text-purple-600 ${
                   darkMode ? "hover:bg-gray-800" : "hover:bg-purple-50"
                 } ${location.pathname === item.ke ? "text-purple-600" : ""}`}
               >
@@ -115,13 +115,19 @@ function Navbar() {
 
             <button
               onClick={() => setDarkMode(!darkMode)}
-              className="ml-2 border px-3 py-2 rounded-lg"
+              className="ml-1 rounded-lg border px-2.5 py-1.5 sm:ml-2 sm:px-3 sm:py-2"
             >
               {darkMode ? "☀️" : "🌙"}
             </button>
 
           </div>
 
+        </div>
+
+        {/* Menu untuk layar kecil (menu utama disembunyikan di HP) */}
+        <div className="mt-3 flex gap-6 text-sm font-medium md:hidden">
+          <Link to="/home" className="hover:text-purple-600">Home</Link>
+          <Link to="/catalog" className="hover:text-purple-600">Catalog</Link>
         </div>
       </nav>
     );

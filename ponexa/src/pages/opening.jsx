@@ -16,7 +16,7 @@ function Opening() {
       <div className="flex-1 flex flex-col justify-center items-center">
         <img src={logo} alt="Ponexa" className="h-28 w-auto" />
 
-        <h1 className="mt-4 text-5xl font-bold">
+        <h1 className="mt-4 text-4xl font-bold sm:text-5xl">
           Ponexa
         </h1>
 

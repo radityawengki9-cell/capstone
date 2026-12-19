@@ -321,7 +321,7 @@ function Admin() {
 
   return (
     <div className="min-h-screen bg-white text-slate-900">
-      <div className="mx-auto max-w-6xl px-8 py-6">
+      <div className="mx-auto max-w-6xl px-4 py-6 sm:px-8">
         {/* ---------- Header ---------- */}
         <header className="flex items-center justify-between">
           <div className="flex items-center gap-3">
@@ -482,7 +482,7 @@ function Admin() {
             </div>
 
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-sm">
+              <table className="w-full min-w-[640px] text-left text-sm">
                 <thead className="bg-slate-50 text-xs text-slate-500">
                   <tr>
                     <th className="px-5 py-3 font-medium">Pesanan</th>

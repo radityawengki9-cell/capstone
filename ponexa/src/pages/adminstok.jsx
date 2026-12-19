@@ -235,13 +235,13 @@ function AdminStok() {
   };
 
   if (adalahAdmin === null) {
-    return <p className="px-10 py-10">Memeriksa akses...</p>;
+    return <p className="px-4 py-6 sm:px-10 sm:py-10">Memeriksa akses...</p>;
   }
 
   // Bukan admin: tolak akses
   if (adalahAdmin === false) {
     return (
-      <div className="px-10 py-10">
+      <div className="px-4 py-6 sm:px-10 sm:py-10">
         <h1 className="text-3xl font-bold text-red-500">Akses ditolak</h1>
         <p className="mt-2 text-gray-600">
           Halaman ini hanya untuk akun admin.
@@ -251,7 +251,7 @@ function AdminStok() {
   }
 
   if (sedangMemuat) {
-    return <p className="px-10 py-10">Memuat dashboard...</p>;
+    return <p className="px-4 py-6 sm:px-10 sm:py-10">Memuat dashboard...</p>;
   }
 
   const kartuStatistik = [
@@ -262,13 +262,13 @@ function AdminStok() {
   ];
 
   return (
-    <div className="px-10 py-10">
-      <div className="flex items-center justify-between mb-6">
+    <div className="px-4 py-6 sm:px-10 sm:py-10">
+      <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
         <div>
           <Link to="/admin" className="text-sm text-purple-600 hover:underline">
             ← Kembali ke dashboard
           </Link>
-          <h1 className="text-4xl font-bold text-blue-600">Kelola Stok</h1>
+          <h1 className="text-3xl font-bold text-blue-600 sm:text-4xl">Kelola Stok</h1>
         </div>
         <button
           onClick={bukaTambah}
@@ -290,7 +290,7 @@ function AdminStok() {
       {formTerbuka === null && <Notif notif={notif} />}
 
       <div className="overflow-x-auto border rounded-xl bg-white shadow">
-        <table className="w-full text-sm text-left">
+        <table className="w-full min-w-[720px] text-sm text-left">
           <thead className="bg-slate-100 text-slate-600">
             <tr>
               <th className="p-3">Produk</th>
@@ -311,20 +311,20 @@ function AdminStok() {
             )}
             {produk.map((item) => (
               <tr key={item.id} className="border-t">
-                <td className="p-3">
+                <td className="min-w-[220px] p-3">
                   <div className="flex items-center gap-3">
                     <img
                       src={item.variants?.[0]?.image_url}
                       alt={item.name}
-                      className="w-12 h-12 rounded object-cover bg-gray-100"
+                      className="h-12 w-12 shrink-0 rounded bg-gray-100 object-cover"
                     />
                     <span className="font-medium">{item.name}</span>
                   </div>
                 </td>
-                <td className="p-3">{item.brand_name}</td>
-                <td className="p-3">{formatRupiah(item.base_price)}</td>
+                <td className="whitespace-nowrap p-3">{item.brand_name}</td>
+                <td className="whitespace-nowrap p-3">{formatRupiah(item.base_price)}</td>
                 <td className="p-3">{item.variants?.[0]?.stock ?? "-"}</td>
-                <td className="p-3">⭐ {item.rating_avg}</td>
+                <td className="whitespace-nowrap p-3">⭐ {item.rating_avg}</td>
                 <td className="p-3 text-right whitespace-nowrap">
                   <button
                     onClick={() => bukaEdit(item)}

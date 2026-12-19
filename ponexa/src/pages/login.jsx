@@ -48,13 +48,13 @@ function Login() {
     <div className="grid md:grid-cols-2 min-h-screen">
       
       {/* Kiri */}
-      <div className="bg-purple-600 text-white p-12 flex flex-col justify-center">
+      <div className="bg-purple-600 text-white p-6 sm:p-12 flex flex-col justify-center">
         <div className="mb-8 flex items-center gap-3">
           <img src={logo} alt="Ponexa" className="h-12 w-auto rounded-xl bg-white p-1.5" />
           <h1 className="text-3xl font-bold">Ponexa</h1>
         </div>
 
-        <h2 className="text-5xl font-bold leading-tight">
+        <h2 className="text-3xl font-bold leading-tight sm:text-5xl">
           Temukan gadget
           <br />
           yang tepat

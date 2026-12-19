@@ -293,7 +293,7 @@ function Compare() {
     return <p className="px-10 py-10 text-red-500">{pesanKesalahan}</p>;
   }
 
-  const kelasKolom = "grid grid-cols-[1.1fr_1fr_1fr_1fr]";
+  const kelasKolom = "grid grid-cols-[minmax(84px,1.1fr)_repeat(3,minmax(0,1fr))]";
  
   return (
     <div className="min-h-screen bg-white px-6 py-8 lg:px-10">
@@ -347,10 +347,11 @@ function Compare() {
       <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-[1fr_240px]">
         {/* Tabel spesifikasi */}
         <div className="overflow-x-auto rounded-xl border border-gray-200">
+          <div className="min-w-[440px]">
           <div className={`${kelasKolom} border-b border-gray-200 text-xs font-semibold`}>
-            <div className="p-4">Spesifikasi</div>
+            <div className="p-2 sm:p-4">Spesifikasi</div>
             {perangkat.map((p, i) => (
-              <div key={i} className="border-l border-gray-200 p-4">
+              <div key={i} className="break-words border-l border-gray-200 p-2 sm:p-4">
                 {p ? p.name : "—"}
               </div>
             ))}
@@ -369,12 +370,12 @@ function Compare() {
                     key={baris.kunci}
                     className={`${kelasKolom} border-b border-gray-100 text-xs`}
                   >
-                    <div className="p-4 text-gray-500">{baris.label}</div>
+                    <div className="p-2 text-gray-500 sm:p-4">{baris.label}</div>
                     {perangkat.map((p, i) => (
-                      <div key={i} className="border-l border-gray-100 p-2">
+                      <div key={i} className="min-w-0 border-l border-gray-100 p-1 sm:p-2">
                         <div
                           className={
-                            "rounded px-2 py-2 " +
+                            "break-words rounded px-1.5 py-2 sm:px-2 " +
                             (tertinggi[i]
                               ? "bg-emerald-50 font-medium text-emerald-800"
                               : "")
@@ -389,6 +390,7 @@ function Compare() {
               })}
             </div>
           ))}
+          </div>
         </div>
  
         {/* Panel filter */}

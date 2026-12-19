@@ -37,19 +37,19 @@ function ProductDetail() {
     }
 
   return (
-  <div className="px-10 py-10">
-    <div className="grid md:grid-cols-2 gap-10 items-center">
+  <div className="px-4 py-6 sm:px-10 sm:py-10">
+    <div className="grid md:grid-cols-2 gap-6 md:gap-10 items-center">
     <div>
     <img
       src={product.variants?.[0]?.image_url}
       alt={product.name}
-      className="w-64 rounded-lg mb-6"
+      className="w-full max-w-xs rounded-lg mb-6"
     />
     </div>
 
     <div>
 
-    <h1 className="text-4xl font-bold text-blue-600">
+    <h1 className="text-3xl font-bold text-blue-600 sm:text-4xl">
       {product.name}
     </h1>
 

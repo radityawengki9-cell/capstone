@@ -186,7 +186,7 @@ function Profile() {
         )}
       </div>
 
-      <h1 className="mt-6 text-4xl font-bold">Profil saya</h1>
+      <h1 className="mt-6 text-3xl font-bold sm:text-4xl">Profil saya</h1>
       <p className="mt-2 text-slate-500">
         Kelola informasi pribadimu untuk pengalaman belanja yang lebih nyaman.
       </p>
@@ -241,7 +241,7 @@ function Profile() {
         {/* ---------- Kartu informasi pribadi ---------- */}
         <form
           onSubmit={simpanProfil}
-          className="rounded-2xl border border-slate-200 bg-white p-8 text-slate-900"
+          className="rounded-2xl border border-slate-200 bg-white p-5 text-slate-900 sm:p-8"
         >
           <div className="flex items-start justify-between">
             <div>
